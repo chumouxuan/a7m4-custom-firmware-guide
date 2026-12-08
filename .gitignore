@@ -1,0 +1,56 @@
+# 绝对不要提交固件与工具二进制
+
+BODYDATA*.DAT
+*.DAT
+*.dat
+!CAMSET*.DAT
+
+# 工具包与工具目录
+M4相机工具*/
+M4相机工具*.zip
+M4*.zip
+*.exe
+*.dll
+*.sys
+*.inf
+*.cat
+
+# 密钥与证书
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*_private*
+keys/
+
+# 反编译 / 提取产物
+*.so
+*.bin
+*.img
+*.squashfs
+*.tar
+extract*/
+extracted*/
+payload*
+*_patched.*
+*.orig
+
+# 系统与临时
+Thumbs.db
+desktop.ini
+.DS_Store
+$RECYCLE.BIN/
+*.log
+*.tmp
+state/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
