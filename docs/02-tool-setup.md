@@ -23,22 +23,25 @@
 
    ```powershell
    Get-FileHash .\M4相机工具_1.03_匹配6.03.zip -Algorithm SHA256
-   # 期望 a5e61c83e64a736f8cc314f9f9e25cb05101a23282a440bb0fe93cd5547842d8
+   # 期望 eb491cb782ea7a774112d304fc38e06f836370c6a5c5d890f44c4264655c6d0a
    ```
 
 3. 解压后目录长这样：
 
    ```
-   M4相机工具_1.03\
-     app\           业务代码
-     runtime\       内置 Python
-     vendor\        squashfs / usb 依赖
-     tools\         zig 编译器（打补丁时现场编译）
-     licenses\
-     M4相机工具.exe   原版启动器（别双击，见下）
-     启动.cmd         ★ 用这个
-     使用说明-必读.txt
+   M4相机工具_1.03_匹配6.03.zip
+     M4相机工具_1.03\           ← 这层目录名是中文，别改
+       app\           业务代码（本版已改白名单）
+       runtime\       内置 Python
+       vendor\        squashfs / usb 依赖
+       tools\         zig 编译器（打补丁时现场编译）
+       licenses\
+       M4相机工具.exe   原版启动器（别双击，见下）
+       启动.cmd         ★ 用这个
+     使用说明-必读.txt        ← 在 zip 根目录，和文件夹同级
    ```
+
+   目录里**没有** `state\`：那是本机运行数据（会话、快照、p1 备份），第一次启动才会创建。
 
 ---
 

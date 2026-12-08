@@ -25,6 +25,10 @@
 | `0700_part_image/dev/nflasha5` | `b3d3b65815d0dc1d7d4c32fdeaa73a7fe56dc539567e28d2f1ecd2a34400b72c` |
 | `0701_part_image_sum/part_image.sum` | `c1e0d5a34d02146bc808e6ec3f6345e8a2428949b855d6c2239d12401b41b2b7` |
 
+`nflasha1`（更新器分区）**没有动**，与官方 6.02 逐字节相同（`initrd.img` = `2aea454e…`）。
+这意味着包里**不自带验签公钥**：刷完之后相机侧更新器里的打补丁被官方代码覆盖，
+再装自制包需要重新跑一次工具。详见 [05 原理速览](05-internals.md)。
+
 里面被替换的两个库：
 
 - `lib/appFw.so` — `e7565081344ea1dfe4928bbda8d13f26114363b99c68e54a54fa3a50ca87dca2`（98,212,632 B）
@@ -97,8 +101,8 @@ AES-256-CBC 那一大段因为 **IV 没变，密文逐字节相同**，直接复
 [0x008]  chunk  DATV  len=4
 [0x014]  chunk  PROV  len=4
 [0x020]  chunk  UDID  len=76
-[0x074]  chunk  FDAT  len=34,341,136  ← 密文主体
-[0x20C018C] chunk DEND               ← 4 字节 tag + CRC32
+[0x074]  chunk  FDAT  len=757,480,720  ← 密文主体
+[0x2D263D8C] chunk DEND             ← 4 字节 tag + CRC32（CRC 在 0x2D263D94）
 ```
 
 FDAT 解密规则：
@@ -137,7 +141,7 @@ payload 开头 512 B 是 `UDTRFIRM` 头：
 **结论：这个包的签名对相机来说是无效的。**
 
 - 包里那个 256 B 的 RSA 签名被**原样保留**了，但它签的是改动前的密文；
-  改了 5 个明文字节 → 密文变了 → 签名自然对不上（`signed_range = [0x7C, 0x2D263D8C)`）。
+  改了 7 个明文字节 → 密文变了 → 签名自然对不上（`signed_range = [0x7C, 0x2D263D8C)`）。
 - 发布目录里还有个独立的 `BODYDATA.DAT.sig`（sha256 `9994c4d2…`），
   它**本来就和包内嵌的不是同一份**（内嵌那份以 `7eaa2bf6…` 开头），
   是发布用的分离签名，同样对新包无效。

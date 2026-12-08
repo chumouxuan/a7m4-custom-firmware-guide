@@ -48,10 +48,12 @@ $p = "C:\ProgramData\M4CameraTool\$sid"
 # 1) 先备份
 Copy-Item $p "C:\backup-M4CameraTool-$sid" -Recurse
 
-# 2) 注销旧任务（注意路径结尾必须有反斜杠）
+# 2) 注销旧任务
 schtasks /delete /tn "\M4CameraTool\$sid\Restore"  /f
 schtasks /delete /tn "\M4CameraTool\$sid\SelfTest" /f
 schtasks /delete /tn "\M4CameraTool\$sid\StageBind" /f
+#    （用 PowerShell 的 Get-ScheduledTask 时，任务路径结尾才必须带反斜杠：
+#      Get-ScheduledTask -TaskPath "\M4CameraTool\$sid\"）
 
 # 3) 挪走旧部署
 Rename-Item $p "${p}_stale_$(Get-Date -Format yyyyMMdd)"
@@ -124,7 +126,7 @@ p1 分区的读取本身成功了（25,100,288 B / 766 块 ×2 次），失败�
 
 👉 补丁已经把版本门打掉了（`version_policy: consistent_runtime_encodings`），
 通常允许同版本重刷；如果还是拒绝，把包头版本改成 6.03 或 6.04 再封装一次
-（改法见 [01 文档第 2 节](01-firmware-package.md#2-版本号是怎么改的)，只动 5 个字节）。
+（改法见 [01 文档第 2 节](01-firmware-package.md#2-版本号是怎么改的)，全流只动 7 个字节）。
 
 ### 相机说「无法更新」/「文件已损坏」
 
