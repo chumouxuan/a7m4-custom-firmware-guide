@@ -85,9 +85,7 @@ start "" "%TOOL%\runtime\python\pythonw.exe" "%TOOL%\app\entry.py"
 | **`M4_TOOL_DATA_ROOT` 环境变量** | `app\workflow\driver_trust.ps1:160` 直接读它再 `GetFullPath`，**空字符串必然抛「路径的形式不合法」** |
 | **用 pythonw 跑 `app\entry.py`** | 同一套代码、同样跑 3358 项完整性校验，只是绕开 exe 的硬编码清单 |
 
-启动成功后窗口右上角显示 `1.03`，界面如下：
-
-![工具主界面](../assets/tool-window.png)
+启动成功后窗口右上角显示 `1.03`，标题栏是「M4 相机工具」，主界面有「写入补丁」和「恢复普通 USB」两个按钮。
 
 ---
 

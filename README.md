@@ -3,9 +3,7 @@
 面向 **Sony ILCE-7M4（A7 IV，机身型号码 `0x01030081`）** 的一套中文文档：
 怎么用一份自定义固件包，以及怎么用配套的 Windows 打补丁工具把它装进去。
 
-> 本仓库**只放文档**，不放固件、不放工具二进制。原因见 [为什么仓库里没有二进制](#为什么仓库里没有二进制)。
-
-![M4 相机工具主界面](assets/tool-window.png)
+> 本仓库**只放文档**；固件与工具二进制挂在 [Release](https://github.com/chumouxuan/a7m4-custom-firmware-guide/releases/tag/pkg-6.02)，原因见 [为什么仓库里不放二进制](#为什么仓库里不放二进制)。
 
 ---
 
