@@ -18,18 +18,18 @@
 
 ## 2. 安装
 
-1. 把 `M4相机工具_1.03_匹配6.03.zip` 解压到**任意固定目录**（别放下载文件夹，别放中文路径里的临时目录——工具会在同目录创建 `state\`）。
+1. 从 [Release `pkg-6.02`](https://github.com/chumouxuan/a7m4-custom-firmware-guide/releases/tag/pkg-6.02) 下 `M4-camera-tool-1.03-match6.03.zip`，解压到**任意固定目录**（别放下载文件夹，别放中文路径里的临时目录——工具会在同目录创建 `state\`）。
 2. 核对哈希：
 
    ```powershell
-   Get-FileHash .\M4相机工具_1.03_匹配6.03.zip -Algorithm SHA256
+   Get-FileHash .\M4-camera-tool-1.03-match6.03.zip -Algorithm SHA256
    # 期望 eb491cb782ea7a774112d304fc38e06f836370c6a5c5d890f44c4264655c6d0a
    ```
 
-3. 解压后目录长这样：
+3. 解压后目录长这样（Release 附件的文件名是 ASCII，GitHub 会把中文名替换成 `.`；目录名不变）：
 
    ```
-   M4相机工具_1.03_匹配6.03.zip
+   M4-camera-tool-1.03-match6.03.zip
      M4相机工具_1.03\           ← 这层目录名是中文，别改
        app\           业务代码（本版已改白名单）
        runtime\       内置 Python

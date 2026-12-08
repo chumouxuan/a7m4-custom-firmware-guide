@@ -3,6 +3,10 @@
 本文只讲一件让人抓狂的事：**为什么一个"6.03 的包"文件名叫 `BODYDATA_6.02.DAT`，
 而且刷进去之后相机还显示 6.02。**
 
+> **下载**：[Release `pkg-6.02`](https://github.com/chumouxuan/a7m4-custom-firmware-guide/releases/tag/pkg-6.02)
+> 取 `BODYDATA_6.02.DAT`，757,480,856 B，
+> SHA-256 `a73ea22b711fdd53c9050276d5b8c762a3fec2ecf025386df0d2b77249b9b908`。
+
 ---
 
 ## 1. 这个包到底是什么
