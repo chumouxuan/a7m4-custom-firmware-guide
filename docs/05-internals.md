@@ -215,10 +215,19 @@ sequence_set_disp_lut::run     → vdf_disp_set_monitor_lut
   空桩，再用 `MLUT_CONFIG_ENABLE (0x4C334443)` 把 124 B 网格配置送进 `MLUT+0x400`；
 - 菜单侧解锁 9 组 LUT 描述符与 `PPLUT1–4` 配置文件槽。
 
-所以本方案**是否含机内 LUT，取决于你用哪份包**：本仓库配套的 6.03 包**不含**，
-`a7iv-video-extensions` 的 6.03 包**含**。逐点对照见 [07 功能清单](07-features.md)。
+两份 6.03 包**都带机内 LUT 菜单**，但实现路线不同，所以「同一台机器刷不同包，LUT 菜单长得不一样」是正常的：
 
-> 教训：不要把"我在 A 版本固件里没找到实现"写成"不可能"。
+| | 6.03-main 线（98,212,632 B `appFw.so`） | `a7iv-video-extensions`（99,026,944 B） |
+|---|---|---|
+| 实现方式 | 原生菜单页 + `/usr/data/lut/*.LUT` + `sequence_*` 原生接口 | 替换上述 4 个空桩 + `/setting/lut` + `.cube` |
+| 槽位 | 16 槽（User1–16），可在菜单里逐槽指定 | 16 槽，走 `PPLUT1–4` 与 9 组描述符 |
+| 监看/烧录分离 | 支持（监看 LUT 不烧录） | 支持（`LUT1` UIPC 包带显示开关） |
+| 与 CP 的耦合 | 走原生 `vdf_disp_set_monitor_lut` 链 | 自建 DMAC-5 + Task 160 + `MLUT_CONFIG_ENABLE` |
+
+现场实测（2026-12-09，ILCE-7M4，`/version.txt = 30181_18.2026041801`）：机器上跑的是 6.03-main 线的
+`appFw.so`（98,212,632 B）、`libmpr.so` 3,549,952 B、`cpapp-b.bin` 16,236,816 B，LUT 菜单与监看均可用。
+
+> 教训：不要把「我在 A 版本固件里没找到实现」写成「不可能」。
 > 同一代硬件的另一份包可能只差 4,846 字节（0.005%），却把那 4 个空桩全换掉了。
 
 ---

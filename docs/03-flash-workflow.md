@@ -101,7 +101,7 @@ mount | head
 | `sha256sum /lib/appFw.so` | `e7565081…`（带 SSH 的包）或 `7c7a85ba…`（xcsilent 官方包），都是 98,212,632 B |
 | `sha256sum /lib/libmpr.so` | `9d59305a…`（两份包相同） |
 | 菜单「扩展格式」 | 有三档：`XAVC HS 4K Full` / `XAVC HS 3.5K OG` / `XAVC S 3.5K HD` |
-| `拍摄 → 图像质量 → 管理用户 Lut` | 有 16 个用户槽位（xcsilent 包；带 SSH 的包若没有，说明该包未含 LUT 模块） |
+| `拍摄 → 图像质量 → 管理用户 Lut` | 有 16 个用户槽位（两份包都有，只是菜单路径/实现不同，见 [05 §8](05-internals.md)） |
 | 菜单里版本号 | 仍显示 **6.02** 或 **6.03**（取决于用哪份包，见 [01 文档](01-firmware-package.md)） |
 
 > SSH 是**常驻**的（仅对带 SSH 的包），重启不会消失。不想要了就刷回官方。
