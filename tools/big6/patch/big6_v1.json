@@ -1,0 +1,44 @@
+{
+  "schema": "a7m4-big6/1",
+  "target": {
+    "file": "nflasha15:/lib/appFw.so",
+    "host": "ILCE-7M4",
+    "model_code": "0x01030081"
+  },
+  "record": {
+    "base": "0x3F92E68",
+    "stride": "0x11C",
+    "layout": "u16 id + u16 pad + u8 matrix[20][14]",
+    "id": "0x058A",
+    "data_index": 1418,
+    "name": "HOME",
+    "product_column": 19,
+    "matrix_note": "column 19 = A7 IV; key-type column = key_type - 0x08"
+  },
+  "window": {
+    "offset": "0x3F92F7C",
+    "length": 8,
+    "stock": "0000000000000000",
+    "patched": "0101000000010000"
+  },
+  "patches": [
+    { "offset": "0x3F92F7C", "key_type": "0x0E", "from": "00", "to": "01" },
+    { "offset": "0x3F92F7D", "key_type": "0x0F", "from": "00", "to": "01" },
+    { "offset": "0x3F92F81", "key_type": "0x13", "from": "00", "to": "01" }
+  ],
+  "sha256": {
+    "stock": "e7565081344ea1dfe4928bbda8d13f26114363b99c68e54a54fa3a50ca87dca2",
+    "patched": "3724002757891a8186e0eafdf3dc5d98af64c617090f39c60680377d27c1edea"
+  },
+  "size": 98212632,
+  "notes": [
+    "first PT_LOAD is R-X with vaddr == file offset == 0, so file offsets here equal VAs",
+    "movie-mode custom key only; stills and direct-record are filtered by Sony's own rules",
+    "in-memory application (usb route) is lost on a cold boot; flash/disk writes survive"
+  ],
+  "credits": {
+    "discovery": "Arcane Lantern - https://github.com/ArcaneLantern",
+    "source": "a7iv-open-gate-test/windows/tools/modding/designs/big6_v1.json",
+    "license": "GPL-3.0-only with NOTICE additional terms"
+  }
+}

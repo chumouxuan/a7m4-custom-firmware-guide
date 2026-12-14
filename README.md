@@ -3,7 +3,7 @@
 面向 **Sony ILCE-7M4（A7 IV，机身型号码 `0x01030081`）** 的一套中文文档：
 怎么用一份自定义固件包，以及怎么用配套的 Windows 打补丁工具把它装进去。
 
-> 本仓库**只放文档**；固件与工具二进制挂在 [Release](https://github.com/chumouxuan/a7m4-custom-firmware-guide/releases/tag/pkg-6.02)，原因见 [为什么仓库里不放二进制](#为什么仓库里不放二进制)。
+> 本仓库放**文档与自写脚本**（不含任何二进制）；固件与工具二进制挂在 [Release](https://github.com/chumouxuan/a7m4-custom-firmware-guide/releases/tag/pkg-6.02)，原因见 [为什么仓库里不放二进制](#为什么仓库里不放二进制)。
 
 ---
 
@@ -14,6 +14,7 @@
 | 安装自定义固件 | 绕过相机更新器对固件包的签名校验，装入非官方签名的 `BODYDATA.DAT` |
 | 机内 3D-LUT 监看与烘焙 | 6.03 补丁包已实现：硬开关的 17³ MLUT 引擎、`.cube` 导入 User1–16、`显示 LUT` 监看分流、`PPLUT1–4` 烘焙直出、MP4 内嵌 S-LUT |
 | 三档扩展录制格式 | `XAVC HS 4K Full`（3.5K 上采样 4K 60p 全画幅）、`XAVC S 3.5K HD`（超采 1080p 60p）、`XAVC HS 3.5K OG`（3456×2304 3:2） |
+| **Big 6 主画面（BIG6）** | 把 FX2 的六宫格主页搬到 A7 IV：电影模式自定义键里出现 `HOME`，按下即开。**不在 6.03 补丁包里**，是三个数据字节的开关，见 [08 BIG6](docs/08-big6.md) |
 | 机内 SSH（仅某一份包） | 部分 6.03 包自带 dropbear，`ssh service@<相机IP>`，密码 `123456`，`uid 0`；xcsilent 官方包**不含** |
 | 回官方 | 把补丁过的更新器改回普通 USB 后刷官方 6.02 包即可 |
 
@@ -58,6 +59,7 @@
 | [05 原理速览](docs/05-internals.md) | UFU 容器、AES、签名校验点、工具到底改了哪几个字节 |
 | [06 法律与免责](docs/06-legal.md) | 版权、保修、风险，请务必读 |
 | [07 功能清单与验证](docs/07-features.md) | 每一项功能落在哪个二进制、包内组件哈希、怎么自己验一遍 |
+| [08 BIG6 大六项](docs/08-big6.md) | Big 6 主画面是什么、三个字节在哪、三条落地路线（USB / 固件 / SSH）、怎么判定打没打 |
 
 ## 制品清单
 
@@ -98,6 +100,8 @@
 ## 致谢
 
 - 固件改造思路与工具链来自 Erlla 的 `sony-a7m4-custom-firmware` 以及 xcsilent 的 `a7iv-video-extensions` 等公开逆向工作。
+- **Big 6 主画面**的发现、补丁坐标与实机验证来自 [Arcane Lantern](https://github.com/ArcaneLantern)（GPL-3.0-only）；
+  本仓库只做中文整理、独立复核与 Windows 侧工具，条款见 [NOTICE-BIG6.md](NOTICE-BIG6.md)。
 - 本仓库仅做中文整理、验证记录与踩坑汇总，与上述作者无隶属关系。
 
 ## 许可

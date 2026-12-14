@@ -172,4 +172,5 @@ P1CHKSUM                 105 B   d27c94ff… ./boot/vmlinux.bin | a172a509… ./
 |---|---|
 | SSH | 只有本文对比的那份 6.03 包带 dropbear；xcsilent 官方包不带 |
 | Open Gate（7008×4672） | 属于 ArcaneLantern 的独立项目，不在本包 |
+| Big 6 主画面（BIG6） | 也不在本包；它是 `appFw.so` 里三个字节的开关，单独成章见 [08 BIG6](08-big6.md) |
 | CP-only 6.04 包 | 另一条线（只重写 CP NOR，33 MB），与本包不是一回事 |
