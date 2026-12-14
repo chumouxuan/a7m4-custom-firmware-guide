@@ -33,6 +33,36 @@ nflasha15 分区只有那 3 个字节变了，`/lib/appFw.so` 打完补丁后的
 - nflasha15 的 `part_image.sum` crc32 与实际镜像一致。
 - 只有以上 15 字节与源包不同。
 
+## 复刻（已实测逐字节一致）
+
+这一包不是"手工改出来的黑盒"，用本目录的脚本 + 同一个源包可以**原样复刻**：
+
+```bash
+pip install cryptography          # 或者 pip install pycryptodomex，两个后端脚本都支持
+export BIG6_SRC=/path/to/BODYDATA_6.02.DAT      # Windows: set BIG6_SRC=...
+python build_big6_pkg.py 1 /path/to/out/BODYDATA.DAT      # 1 = 6.01，3 = 6.03
+```
+
+脚本跑完会打印 `sha256`。对 `BODYDATA_6.02.DAT`（`a73ea22b…b908`）这一份源包：
+
+| 输出 | 字节数 | SHA-256 |
+|---|---|---|
+| `BODYDATA.DAT`（6.01 + BIG6） | 757,480,856 | `621eaa8a29ef6da4b5ffbd7d704fa27993c97df9f93e6c23e8c659d0973be396` |
+| `BODYDATA_6.03_BIG6.DAT`（6.03 + BIG6） | 757,480,856 | `52254107378e5a48587e98ba55ecec51689bace9237c44458b69acd50678db7a` |
+
+2026-12-14 实测：全新重跑一次，4 秒出包，SHA-256 与上表**完全一致**。
+之所以能逐字节复刻：AES-ECB/CBC 是确定性变换，IV 直接取自源包尾部 272 B，所有校验和
+（分帧 u16、`part_image.sum` crc32、UDTRFIRM 头 crc32、`DEND` crc32）都是确定运算，
+签名与 IV 原样保留 —— 没有随机量。
+
+**复刻不出来的只有一样**：包尾那 256 B RSA 签名（没有索尼私钥）。所以复刻包对官方校验
+仍然无效，能不能装进去只取决于相机端的安装器是否已被解锁。
+
+**换源包要小心**：脚本里的几何常数（`FDAT` 在 `0x74`、`0700_part_image` 载荷偏移
+`0x5D2C200`、镜像 `378,580,992` B、`part_image.sum` 偏移 `0x2C72F400`）是按这一族
+6.03/6.02 包写死的。换一个布局不同的包会 `assert` 失败（脚本会核对 UDTRFIRM magic、
+源包头部 crc32、以及三个补丁位置必须是 `00`），不会静默产出坏包，但也不会自动适配。
+
 ## 刷机步骤
 
 1. 卡格式化 FAT32（exFAT 不行），把 `BODYDATA.DAT` 放在**卡根目录**（不是子文件夹）。

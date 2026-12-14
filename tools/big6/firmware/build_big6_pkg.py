@@ -14,7 +14,41 @@ The RSA signature is left as it is (it cannot be recomputed without Sony's key).
 """
 import struct, zlib, hashlib, sys, os, time
 
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+try:                                     # either backend works; both give the same bytes
+    from cryptography.hazmat.primitives.ciphers import Cipher as _JY_Cipher
+    from cryptography.hazmat.primitives.ciphers import algorithms as _JY_alg
+    from cryptography.hazmat.primitives.ciphers import modes as _JY_modes
+    _BACKEND = "cryptography"
+except ImportError:                      # pip install pycryptodomex
+    from Cryptodome.Cipher import AES as _JY_AES
+    _BACKEND = "pycryptodomex"
+
+
+class _BlockStream:
+    """update()/finalize() over a back end that only offers one-shot calls."""
+
+    def __init__(self, cipher, direction):
+        self._c, self._d = cipher, direction
+
+    def update(self, data):
+        return self._c.encrypt(bytes(data)) if self._d == "enc" else self._c.decrypt(bytes(data))
+
+    def finalize(self):
+        return b""
+
+
+def aes_ecb(key, direction):
+    if _BACKEND == "cryptography":
+        c = _JY_Cipher(_JY_alg.AES(key), _JY_modes.ECB())
+        return c.encryptor() if direction == "enc" else c.decryptor()
+    return _BlockStream(_JY_AES.new(key, _JY_AES.MODE_ECB), direction)
+
+
+def aes_cbc(key, iv, direction):
+    if _BACKEND == "cryptography":
+        c = _JY_Cipher(_JY_alg.AES(key), _JY_modes.CBC(iv))
+        return c.encryptor() if direction == "enc" else c.decryptor()
+    return _BlockStream(_JY_AES.new(key, _JY_AES.MODE_CBC, iv), direction)
 
 KEY_AES = bytes.fromhex("E3B0C44298FC1C149AFBF4C8996FB924")
 KEY_K8 = bytes.fromhex("434589432D319010F1132727353286CE4D7EDE8B9C4F7217A0E0226E0F0EDC69")
@@ -78,9 +112,8 @@ def build(minor, out_path, patch=True):
     print("    fdat %d, iv %s" % (n, iv.hex()))
 
     print("[2] decrypting ...")
-    plain = bytearray(Cipher(algorithms.AES(KEY_AES), modes.ECB())
-                      .decryptor().update(fdat[:512]))
-    dec = Cipher(algorithms.AES(KEY_K8), modes.CBC(iv)).decryptor()
+    plain = bytearray(aes_ecb(KEY_AES, "dec").update(fdat[:512]))
+    dec = aes_cbc(KEY_K8, iv, "dec")
     step = 1 << 24
     for o in range(512, ct_end, step):
         plain += dec.update(fdat[o:min(o + step, ct_end)])
@@ -147,14 +180,14 @@ def build(minor, out_path, patch=True):
     head0 = d_head = None
     with open(SRC, "rb") as f:
         head0 = f.read(FDAT_HDR)
-    enc_h = Cipher(algorithms.AES(KEY_AES), modes.ECB()).encryptor().update(bytes(plain[:512]))
+    enc_h = aes_ecb(KEY_AES, "enc").update(plain[:512])
     with open(out_path, "wb") as f:
         crc = 0
         f.write(head0); crc = zlib.crc32(head0, crc)
         pre = struct.pack(">I", n) + b"FDAT"
         f.write(pre); crc = zlib.crc32(pre, crc)
         f.write(enc_h); crc = zlib.crc32(enc_h, crc)
-        enc = Cipher(algorithms.AES(KEY_K8), modes.CBC(iv)).encryptor()
+        enc = aes_cbc(KEY_K8, iv, "enc")
         step = 1 << 24
         body = memoryview(plain)[512:ct_end - 512 + 512]
         total = len(body)
