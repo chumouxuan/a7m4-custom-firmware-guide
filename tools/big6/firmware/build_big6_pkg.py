@@ -97,7 +97,7 @@ def fix_records(plain, recs):
         struct.pack_into("<H", plain, po, sum(w[1:]) & 0xFFFF)
 
 
-def build(minor, out_path, patch=True):
+def build(minor, out_path, patch=True, extra=()):
     t0 = time.time()
     print("[1] reading package ...")
     d = open(SRC, "rb").read()
@@ -136,7 +136,17 @@ def build(minor, out_path, patch=True):
             plain[p2p(q)] = val
             touched.add(record_of(q))
         print("    patched at image offsets %s" % ", ".join("0x%X" % o for o in PATCH_IMG))
+    if extra:
+        print("[3b] applying %d extra byte-range patch(es) ..." % len(extra))
+        for off, data in extra:
+            data = bytes(data)
+            for k, b in enumerate(data):
+                q = PS_PAYLOAD + off + k
+                plain[p2p(q)] = b
+                touched.add(record_of(q))
+            print("    0x%08X <- %s" % (off, data.hex(" ")))
 
+    if patch or extra:
         print("[4] recomputing part_image.sum ...")
         new_crc = crc32_payload(plain, PS_PAYLOAD, PS_PAYLOAD + IMG_SIZE)
         cur = bytearray()
