@@ -55,6 +55,27 @@ python build_big6_pkg.py 1 /path/to/out/BODYDATA.DAT      # 1 = 6.01，3 = 6.03
 （分帧 u16、`part_image.sum` crc32、UDTRFIRM 头 crc32、`DEND` crc32）都是确定运算，
 签名与 IV 原样保留 —— 没有随机量。
 
+## Fixed 模式 FPS 跳转修复（E9 / 6.07）
+
+在 BIG6 三字节之外，E9 还修复了 Fixed 模式下 BIG6 的 FPS 格跳到 S&Q 页面的问题：
+在 `appFw.so` 调用 `open_screen` 的 `0x2401EDC` 处改为跳转到 `0x50BC5C8` 的 52 字节
+thunk（LOAD0 页尾空隙）；当 `exposure_mode (0x8002E68) == 9` 且目标 id 为 `0x91` 时，
+把目标 id 改写为 `0x2ed`（`scr7220_0003`，记录帧速率页），并把 guide 模型
+`base + 0x7fe6c60` 设为 `0x27`；Variable 模式保持 `0x91` 不变。
+
+```bash
+set BIG6_SRC=C:\path\to\BODYDATA_6.02.DAT
+python build_fixed_fps.py C:\path\to\BODYDATA_BIG6_E9_v6.07.DAT
+```
+
+实测输出（`BODYDATA_6.02.DAT` = `a73ea22b…b908`）：
+
+| 输出 | 字节数 | SHA-256 |
+|---|---|---|
+| `BODYDATA_BIG6_E9_v6.07.DAT`（BIG6 + Fixed FPS 修复） | 757,480,856 | `3672acebf214b30e297d840336de188c858b69a3ae4bfe44fe6cb368eab3dfc7` |
+
+详细说明与实机验证见 [`docs/09-big6-fixed-fps.md`](../../../docs/09-big6-fixed-fps.md)。
+
 **复刻不出来的只有一样**：包尾那 256 B RSA 签名（没有索尼私钥）。所以复刻包对官方校验
 仍然无效，能不能装进去只取决于相机端的安装器是否已被解锁。
 
