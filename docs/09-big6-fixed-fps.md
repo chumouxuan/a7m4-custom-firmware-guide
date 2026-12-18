@@ -151,6 +151,35 @@ BIG6 顶部的值、主 1 的「记录帧速率」；每次 3–5 分钟，失�
 - 验证：离线解密复验 PASS（调用点、thunk、BIG6 三字节、版本号 6.07 均匹配）；
   实机刷入 E9 后 Fixed 模式点 FPS 格打开「记录帧速率」页且有选项，Variable 模式保持 S&Q 页。
 
+### 6.3 2026-12-19 联合包（xcsilent 5K8 + BIG6）修复
+
+在把 BIG6 与 xcsilent 最新 5.8K 视频扩展合入同一 `BODYDATA` 包后，又发现两处问题并已修复：
+
+1. **Fixed-FPS thunk 洞穴冲突**：旧 E9 使用的 `appFw.so` 偏移 `0x354B8BC` 位于 xcsilent
+   `ext_display` 槽 `0x354B498..0x354B930` 内，会覆盖 xcsilent 显示代码。联合包改为：
+   调用点 `0x2401EDC` 改为 `bl 0x1EDED84`，52 字节 thunk 放在独立死函数洞穴 `0x1EDED84`
+   （逻辑不变：`exposure_mode==9` 且目标页 `0x91` → 改 `0x2ED` 并设 `0x7FE6C60=0x27`）。
+2. **BIG6 扩展格式显示修复**：Big6 格式行原本在 `0x24033F4` 直接调用原生菜单值
+   `0x1C153F8(34)`，只显示原厂基础格式名。现把 `0x2403430`（`str w0,[x19,#0x30]`）改为
+   `bl 0x1EDEDC4`，在 `0x1EDEDC4` 放置 104 字节 handler：读取 xcsilent `selected`
+   （`0x8F60008`），当值为 1..5 且处于电影曝光模式（15 或 5..9）时，取 view_string 对象
+   调用 `ext_set_string`（`0x27D576C`），参数为 `0x0200FFF1+selected`，从而显示扩展格式名称；
+   否则执行原逻辑。
+
+联合包 `appFw.so` 最终 SHA-256：
+`19c531455c2337bf43ebe0026f69e516ae50732f22fe797f9503ec325bac0027`。
+
+- `BODYDATA_6.03_5K8_BIG6.DAT`：SHA-256
+  `1a913f7490f49b56a5dbd1486b4e00999a13f40b1ca72c6813e2c998c8b739a4`
+  （相机当前 6.01 时推荐刷此包升级）。
+- `BODYDATA_6.01_5K8_BIG6.DAT`：SHA-256
+  `737ea459fcdaacbf3b3fce313fbe5a83dfd5b1f4f8863e2a5adea0bb7b4339a9`
+  （回官方 6.01 用途；同版本可能被 updater 拒绝）。
+- 离线校验：两包均通过全量 739,726 帧校验、头/分区/DEND CRC、BIG6 锚点、
+  Fixed-FPS 与 Big6 格式 handler 反汇编、xcsilent `ext_display` 槽完好检查；
+  **截至本记录仅完成离线验证，尚未重新刷机上机确认。**
+- 构建/复验脚本：`work/build_xc_big6.py`、`work/verify_xc_big6.py`。
+
 ---
 
 ## 7. 如果你遇到的是别的现象
@@ -180,3 +209,4 @@ BIG6 顶部的值、主 1 的「记录帧速率」；每次 3–5 分钟，失�
 | v2 | 2026-12-14 | 补充 §3.1 实测确认（Fixed/Variable 两态对照）；§6 改为具体修复计划（符号与 guide 表位置、两条路线、验证方式）；明确"显示保持现状"的修复目标 |
 | v3 | 2026-12-19 | Fixed 模式 FPS 跳转修复完成（E8 / 6.06：thunk + screen id 0x2e3），补充 §6.1；状态改为已修复 |
 | v4 | 2026-12-19 | 修正最终修复为 E9 / 6.07：屏幕 id 改为 0x2ed 并设置 guide 模型 0x7fe6c60=0x27；补充 E7/E8 试错与 0x2ed 空选项根因；实机确认通过 |
+| v5 | 2026-12-19 | 补充 6.3：联合包迁移 thunk 洞穴至 0x1EDED84、修复 BIG6 扩展格式名称显示；记录 6.01/6.03 联合包哈希与离线验证状态 |
