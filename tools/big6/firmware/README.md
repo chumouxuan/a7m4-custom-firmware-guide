@@ -55,7 +55,7 @@ python build_big6_pkg.py 1 /path/to/out/BODYDATA.DAT      # 1 = 6.01，3 = 6.03
 （分帧 u16、`part_image.sum` crc32、UDTRFIRM 头 crc32、`DEND` crc32）都是确定运算，
 签名与 IV 原样保留 —— 没有随机量。
 
-## Fixed 模式 FPS 跳转修复（E9 / 6.07）
+## Fixed 模式 FPS 修复（E9 / 6.07 → E11 / 6.09）
 
 在 BIG6 三字节之外，E9 还修复了 Fixed 模式下 BIG6 的 FPS 格跳到 S&Q 页面的问题：
 在 `appFw.so` 调用 `open_screen` 的 `0x2401EDC` 处改为跳转到 `0x50BC5C8` 的 52 字节
@@ -63,9 +63,16 @@ thunk（LOAD0 页尾空隙）；当 `exposure_mode (0x8002E68) == 9` 且目标 i
 把目标 id 改写为 `0x2ed`（`scr7220_0003`，记录帧速率页），并把 guide 模型
 `base + 0x7fe6c60` 设为 `0x27`；Variable 模式保持 `0x91` 不变。
 
+**E11（6.09）修正**：E9 把帧率菜单固定写成 `0x27`（`XAVC S HD` 的 4 档菜单），
+在 4K 等格式下会列出不支持的 24p/120p，选择后相机重启。E11 在同一 `0x50BC5C8`
+洞穴把 thunk 扩为 104 字节：除同样的 Fixed 跳转外，再读取当前原生文件格式
+（`base + 0x7FEAED0`，6..10 → XAVC HS 4K / XAVC S 4K / XAVC S HD / XAVC S-I 4K /
+XAVC S-I HD）和视频制式（`base + 0x8003548` bit0，0=NTSC、1=PAL），选择对应帧率菜单：
+NTSC `0x25..0x29`、PAL `0x4F..0x53`，无法匹配时回退 `0x27`。E9 固件哈希保留作历史记录。
+
 ```bash
 set BIG6_SRC=C:\path\to\BODYDATA_6.02.DAT
-python build_fixed_fps.py C:\path\to\BODYDATA_BIG6_E9_v6.07.DAT
+python build_fixed_fps.py C:\path\to\BODYDATA_BIG6_E11_v6.09.DAT
 ```
 
 实测输出（`BODYDATA_6.02.DAT` = `a73ea22b…b908`）：
@@ -73,6 +80,11 @@ python build_fixed_fps.py C:\path\to\BODYDATA_BIG6_E9_v6.07.DAT
 | 输出 | 字节数 | SHA-256 |
 |---|---|---|
 | `BODYDATA_BIG6_E9_v6.07.DAT`（BIG6 + Fixed FPS 修复） | 757,480,856 | `3672acebf214b30e297d840336de188c858b69a3ae4bfe44fe6cb368eab3dfc7` |
+| `BODYDATA_BIG6_E11_v6.09.DAT`（BIG6 + 格式感知 Fixed FPS 修复） | 757,480,856 | `c767314dd1df9762a8799a6d8086a92e095ab749fb9ff976f77c9d5dd7d35f87` |
+
+E11 的补丁后 `appFw.so` SHA-256：`c95e055fe43fe1d1cb141eb1f897aa4657fd2e65a3dae59b040e3c526f66227c`。
+离线复验：调用点 `0x2401EDC`、104 字节 thunk、BIG6 三字节、版本 `6.09` 全部匹配；
+**待实机确认**（E9 实机已确认过 Fixed 跳转，E11 的格式选择部分只做了离线与静态验证）。
 
 详细说明与实机验证见 [`docs/09-big6-fixed-fps.md`](../../../docs/09-big6-fixed-fps.md)。
 

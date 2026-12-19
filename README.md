@@ -14,7 +14,7 @@
 | 安装自定义固件 | 绕过相机更新器对固件包的签名校验，装入非官方签名的 `BODYDATA.DAT` |
 | 机内 3D-LUT 监看与烘焙 | 6.03 补丁包已实现：硬开关的 17³ MLUT 引擎、`.cube` 导入 User1–16、`显示 LUT` 监看分流、`PPLUT1–4` 烘焙直出、MP4 内嵌 S-LUT |
 | 三档扩展录制格式 | `XAVC HS 4K Full`（3.5K 上采样 4K 60p 全画幅）、`XAVC S 3.5K HD`（超采 1080p 60p）、`XAVC HS 3.5K OG`（3456×2304 3:2） |
-| **Big 6 主画面（BIG6）** | 把 FX2 的六宫格主页搬到 A7 IV：电影模式自定义键里出现 `HOME`，按下即开。**不在 6.03 补丁包里**，是三个数据字节的开关；Fixed 模式下 FPS 格跳转的修复见 E9 / 6.07。见 [08 BIG6](docs/08-big6.md) |
+| **Big 6 主画面（BIG6）** | 把 FX2 的六宫格主页搬到 A7 IV：电影模式自定义键里出现 `HOME`，按下即开。**不在 6.03 补丁包里**，是三个数据字节的开关；Fixed 模式下 FPS 格跳转与格式帧率菜单的修复见 E11 / 6.09。见 [08 BIG6](docs/08-big6.md) |
 | 机内 SSH（仅某一份包） | 部分 6.03 包自带 dropbear，`ssh service@<相机IP>`，密码 `123456`，`uid 0`；xcsilent 官方包**不含** |
 | 回官方 | 把补丁过的更新器改回普通 USB 后刷官方 6.02 包即可 |
 
@@ -60,7 +60,7 @@
 | [06 法律与免责](docs/06-legal.md) | 版权、保修、风险，请务必读 |
 | [07 功能清单与验证](docs/07-features.md) | 每一项功能落在哪个二进制、包内组件哈希、怎么自己验一遍 |
 | [08 BIG6 大六项](docs/08-big6.md) | Big 6 主画面是什么、三个字节在哪、三条落地路线（USB / 固件 / SSH）、怎么判定打没打 |
-| [09 BIG6 已知问题](docs/09-big6-fixed-fps.md) | Fixed（固定）模式下在 BIG6 里改 FPS 不生效的原因、影响面与最终修复（E9 / 6.07，含试错记录） |
+| [09 BIG6 已知问题](docs/09-big6-fixed-fps.md) | Fixed（固定）模式下在 BIG6 里改 FPS 不生效的原因、影响面与最终修复（E11 / 6.09，含 E9 试错与联合包记录） |
 
 ## 制品清单
 
@@ -74,6 +74,7 @@
 | `M4-camera-tool-1.03-match6.03.zip` | 84,200,339 B | `eb491cb782ea7a774112d304fc38e06f836370c6a5c5d890f44c4264655c6d0a` | Release |
 | `BODYDATA.DAT`（源包，6.03） | 757,480,856 B | `9d559872d5216ed0f86e454948ca8faf1681213e2c6f12734e620157cf0e4d83` | 不提供，自行获取 |
 | `BODYDATA.DAT`（xcsilent 官方 6.03，不含 SSH） | 757,480,856 B | `c6e66ff4feb84244cbce186eed3384cfa4a93f06adedbe314ec93180ea348ada` | 不提供，自行获取 |
+| `BODYDATA_BIG6_E11_v6.09.DAT`（BIG6 + 格式感知 Fixed FPS） | 757,480,856 B | `c767314dd1df9762a8799a6d8086a92e095ab749fb9ff976f77c9d5dd7d35f87` | 仓库脚本构建，见 [tools/big6/firmware/README.md](tools/big6/firmware/README.md) |
 
 拿到文件第一件事：`Get-FileHash <文件> -Algorithm SHA256` 对一遍。哈希不对就别往下走。
 
