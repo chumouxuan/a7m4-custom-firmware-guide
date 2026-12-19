@@ -84,7 +84,7 @@ python build_fixed_fps.py C:\path\to\BODYDATA_BIG6_E11_v6.09.DAT
 
 E11 的补丁后 `appFw.so` SHA-256：`c95e055fe43fe1d1cb141eb1f897aa4657fd2e65a3dae59b040e3c526f66227c`。
 离线复验：调用点 `0x2401EDC`、104 字节 thunk、BIG6 三字节、版本 `6.09` 全部匹配；
-**待实机确认**（E9 实机已确认过 Fixed 跳转，E11 的格式选择部分只做了离线与静态验证）。
+**E9 与 E11 均已实机确认可行（2026-12-19 用户复测）**；本目录脚本保留最新 E11 实现。
 
 详细说明与实机验证见 [`docs/09-big6-fixed-fps.md`](../../../docs/09-big6-fixed-fps.md)。
 

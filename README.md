@@ -74,7 +74,7 @@
 | `M4-camera-tool-1.03-match6.03.zip` | 84,200,339 B | `eb491cb782ea7a774112d304fc38e06f836370c6a5c5d890f44c4264655c6d0a` | Release |
 | `BODYDATA.DAT`（源包，6.03） | 757,480,856 B | `9d559872d5216ed0f86e454948ca8faf1681213e2c6f12734e620157cf0e4d83` | 不提供，自行获取 |
 | `BODYDATA.DAT`（xcsilent 官方 6.03，不含 SSH） | 757,480,856 B | `c6e66ff4feb84244cbce186eed3384cfa4a93f06adedbe314ec93180ea348ada` | 不提供，自行获取 |
-| `BODYDATA_BIG6_E11_v6.09.DAT`（BIG6 + 格式感知 Fixed FPS） | 757,480,856 B | `c767314dd1df9762a8799a6d8086a92e095ab749fb9ff976f77c9d5dd7d35f87` | 仓库脚本构建，见 [tools/big6/firmware/README.md](tools/big6/firmware/README.md) |
+| `BODYDATA_BIG6_E11_v6.09.DAT`（BIG6 + 格式感知 Fixed FPS，**已实机验证**） | 757,480,856 B | `c767314dd1df9762a8799a6d8086a92e095ab749fb9ff976f77c9d5dd7d35f87` | 仓库最新脚本构建，见 [tools/big6/firmware/README.md](tools/big6/firmware/README.md) |
 
 拿到文件第一件事：`Get-FileHash <文件> -Algorithm SHA256` 对一遍。哈希不对就别往下走。
 
